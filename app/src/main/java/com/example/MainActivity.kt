@@ -158,6 +158,7 @@ class MainActivity : ComponentActivity() {
             OutloopPushNotifier.TAB_HOME -> Routes.HOME
             OutloopPushNotifier.TAB_INSIGHTS -> Routes.INSIGHTS
             OutloopPushNotifier.TAB_SETTINGS -> Routes.SETTINGS
+            OutloopPushNotifier.TAB_DIAGNOSTICS -> Routes.DIAGNOSTICS
             else -> null
         }
         intent.removeExtra(OutloopPushNotifier.EXTRA_OPEN_TAB)
@@ -406,6 +407,10 @@ fun OutloopNavigationHost(
                 Routes.HOME -> navigateToTopLevel(BottomTab.HOME)
                 Routes.INSIGHTS -> navigateToTopLevel(BottomTab.INSIGHTS)
                 Routes.SETTINGS -> navigateToTopLevel(BottomTab.SETTINGS)
+                Routes.DIAGNOSTICS -> {
+                    navigateToTopLevel(BottomTab.SETTINGS)
+                    navController.navigate(Routes.DIAGNOSTICS)
+                }
             }
             onConsumedTabRoute()
         }

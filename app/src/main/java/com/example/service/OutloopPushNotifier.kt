@@ -14,18 +14,28 @@ import com.example.MainActivity
 import com.example.R
 import com.example.data.local.AppPreferences
 
+enum class GuardHealthIssue {
+    NONE,
+    PERMISSION_DISABLED,
+    SERVICE_DISCONNECTED,
+    BACKGROUND_RESTRICTED
+}
+
 object OutloopPushNotifier {
 
     const val CHANNEL_ALERTS_ID = "outloop_alerts_channel"
+    const val CHANNEL_HEALTH_ID = "outloop_guard_health_channel"
     const val NOTIFICATION_ID_MILESTONE = 4108
     const val NOTIFICATION_ID_DAILY_SUMMARY = 4109
     const val NOTIFICATION_ID_GUARD_RESUMED = 4110
     const val NOTIFICATION_ID_TEST_ALERT = 4111
+    const val NOTIFICATION_ID_GUARD_BLOCKED = 4112
 
     const val EXTRA_OPEN_TAB = "com.example.extra.OPEN_TAB"
     const val TAB_HOME = "home"
     const val TAB_INSIGHTS = "insights"
     const val TAB_SETTINGS = "settings"
+    const val TAB_DIAGNOSTICS = "diagnostics"
 
     val MILESTONE_COUNTS = setOf(5, 10, 20, 30, 50)
 
@@ -34,19 +44,34 @@ object OutloopPushNotifier {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
             ?: return
-        if (manager.getNotificationChannel(CHANNEL_ALERTS_ID) != null) return
 
-        val alertsChannel = NotificationChannel(
-            CHANNEL_ALERTS_ID,
-            "Focus & Goal Alerts",
-            NotificationManager.IMPORTANCE_DEFAULT
-        ).apply {
-            description = "Daily check-ins, target milestones, and reminders when Guard resumes."
-            setShowBadge(true)
-            enableLights(true)
-            enableVibration(true)
+        if (manager.getNotificationChannel(CHANNEL_ALERTS_ID) == null) {
+            val alertsChannel = NotificationChannel(
+                CHANNEL_ALERTS_ID,
+                "Focus & Goal Alerts",
+                NotificationManager.IMPORTANCE_DEFAULT
+            ).apply {
+                description = "Daily check-ins, target milestones, and reminders when Guard resumes."
+                setShowBadge(true)
+                enableLights(true)
+                enableVibration(true)
+            }
+            manager.createNotificationChannel(alertsChannel)
         }
-        manager.createNotificationChannel(alertsChannel)
+
+        if (manager.getNotificationChannel(CHANNEL_HEALTH_ID) == null) {
+            val healthChannel = NotificationChannel(
+                CHANNEL_HEALTH_ID,
+                "Guard Connection Alerts",
+                NotificationManager.IMPORTANCE_HIGH
+            ).apply {
+                description = "Urgent alerts when Android accessibility settings or battery restrictions block Outloop."
+                setShowBadge(true)
+                enableLights(true)
+                enableVibration(true)
+            }
+            manager.createNotificationChannel(healthChannel)
+        }
     }
 
     fun canPostPushAlerts(
@@ -232,6 +257,84 @@ object OutloopPushNotifier {
         return notifySafe(context, NOTIFICATION_ID_GUARD_RESUMED, notification)
     }
 
+    fun buildGuardBlockedNotification(
+        context: Context,
+        issue: GuardHealthIssue
+    ): Notification {
+        ensureChannels(context)
+
+        val (title, body) = when (issue) {
+            GuardHealthIssue.PERMISSION_DISABLED -> {
+                "Guard was turned off" to
+                    "Accessibility access was turned off in Android settings. Turn it back on to keep pausing short feeds."
+            }
+            GuardHealthIssue.SERVICE_DISCONNECTED -> {
+                "Guard lost connection" to
+                    "Android paused Outloop. In Accessibility Settings, turn Outloop off, then back on to reconnect."
+            }
+            GuardHealthIssue.BACKGROUND_RESTRICTED -> {
+                "Background access needed" to
+                    "Battery saver may stop Outloop from pausing feeds. Tap to allow background activity."
+            }
+            GuardHealthIssue.NONE -> "" to ""
+        }
+
+        val settingsIntent = when (issue) {
+            GuardHealthIssue.BACKGROUND_RESTRICTED -> {
+                PendingIntent.getActivity(
+                    context,
+                    210,
+                    ProtectionHealthHelper.createBatteryOptimizationIntent(context),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+            }
+            else -> {
+                PendingIntent.getActivity(
+                    context,
+                    211,
+                    ProtectionHealthHelper.createAccessibilitySettingsIntent(),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+            }
+        }
+
+        val checkHealthIntent = createTabPendingIntent(context, TAB_DIAGNOSTICS, requestCode = 212)
+
+        return NotificationCompat.Builder(context, CHANNEL_HEALTH_ID)
+            .setSmallIcon(R.drawable.ic_shield_notification)
+            .setContentTitle(title)
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setContentIntent(checkHealthIntent)
+            .setAutoCancel(true)
+            .setCategory(NotificationCompat.CATEGORY_ERROR)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .addAction(0, "Open settings", settingsIntent)
+            .addAction(0, "Check health", checkHealthIntent)
+            .build()
+    }
+
+    fun postGuardBlockedNotification(
+        context: Context,
+        prefs: AppPreferences,
+        issue: GuardHealthIssue
+    ): Boolean {
+        if (issue == GuardHealthIssue.NONE) {
+            cancelBlockedNotification(context)
+            return false
+        }
+        if (!canPostPushAlerts(context, prefs, ignoreQuietHours = true)) return false
+        val notification = buildGuardBlockedNotification(context, issue)
+        return notifySafe(context, NOTIFICATION_ID_GUARD_BLOCKED, notification)
+    }
+
+    fun cancelBlockedNotification(context: Context) {
+        val manager = NotificationManagerCompat.from(context)
+        runCatching {
+            manager.cancel(NOTIFICATION_ID_GUARD_BLOCKED)
+        }
+    }
+
     fun postTestNotification(context: Context): Boolean {
         if (!ProtectionHealthHelper.isNotificationPermissionGranted(context)) return false
         val notification = buildTestNotification(context)
@@ -245,6 +348,7 @@ object OutloopPushNotifier {
             manager.cancel(NOTIFICATION_ID_DAILY_SUMMARY)
             manager.cancel(NOTIFICATION_ID_GUARD_RESUMED)
             manager.cancel(NOTIFICATION_ID_TEST_ALERT)
+            manager.cancel(NOTIFICATION_ID_GUARD_BLOCKED)
         }
     }
 

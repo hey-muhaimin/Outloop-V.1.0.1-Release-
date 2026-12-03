@@ -2,9 +2,14 @@ package com.example.ui.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateIntAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -48,11 +53,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
@@ -77,7 +84,7 @@ data class ChartColumnData(
 )
 
 /**
- * Compact 86dp Outloop open-loop progress ring wrapping the animated tabular daily count.
+ * Compact 86dp full-circle progress ring wrapping the animated tabular daily count.
  */
 @Composable
 fun OutloopHeroCounterRing(
@@ -109,21 +116,18 @@ fun OutloopHeroCounterRing(
             val strokePx = 7.5.dp.toPx()
             val inset = strokePx / 2f + 2.dp.toPx()
             val diameter = (size.minDimension - inset * 2f).coerceAtLeast(1f)
+            val radius = diameter / 2f
             if (dailyBudgetCuts > 0) {
-                drawArc(
+                drawCircle(
                     color = colors.primaryTint.copy(alpha = 0.22f),
-                    startAngle = -27f,
-                    sweepAngle = -324f,
-                    useCenter = false,
-                    topLeft = Offset(inset, inset),
-                    size = Size(diameter, diameter),
-                    style = Stroke(width = strokePx, cap = StrokeCap.Round)
+                    radius = radius,
+                    style = Stroke(width = strokePx)
                 )
                 if (animatedFraction > 0f) {
                     drawArc(
                         color = if (count >= dailyBudgetCuts) colors.switchOn else colors.primaryTint,
-                        startAngle = -27f,
-                        sweepAngle = -324f * animatedFraction,
+                        startAngle = -90f,
+                        sweepAngle = 360f * animatedFraction,
                         useCenter = false,
                         topLeft = Offset(inset, inset),
                         size = Size(diameter, diameter),
@@ -131,14 +135,10 @@ fun OutloopHeroCounterRing(
                     )
                 }
             } else {
-                drawArc(
+                drawCircle(
                     color = colors.primaryTint,
-                    startAngle = -27f,
-                    sweepAngle = -324f,
-                    useCenter = false,
-                    topLeft = Offset(inset, inset),
-                    size = Size(diameter, diameter),
-                    style = Stroke(width = strokePx, cap = StrokeCap.Round)
+                    radius = radius,
+                    style = Stroke(width = strokePx)
                 )
             }
         }
@@ -150,6 +150,255 @@ fun OutloopHeroCounterRing(
             color = colors.ink,
             style = MaterialTheme.typography.displayLarge.copy(fontFeatureSettings = "tnum")
         )
+    }
+}
+
+/**
+ * Calm tonal skeleton block used across empty and loading placeholder states.
+ */
+@Composable
+fun OutloopSkeletonBlock(
+    modifier: Modifier = Modifier,
+    shape: Shape = RoundedCornerShape(8.dp),
+    subtle: Boolean = false,
+    animate: Boolean = true
+) {
+    val colors = OutloopTheme.colors
+    val pulseAlpha = if (animate) {
+        val transition = rememberInfiniteTransition(label = "skeletonPulse")
+        val value by transition.animateFloat(
+            initialValue = 0.58f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 1400, easing = FastOutSlowInEasing),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "skeletonAlpha"
+        )
+        value
+    } else {
+        1f
+    }
+    val baseColor = if (subtle) {
+        colors.ink.copy(alpha = 0.055f)
+    } else {
+        colors.ink.copy(alpha = 0.095f)
+    }
+    Box(
+        modifier = modifier
+            .alpha(pulseAlpha)
+            .clip(shape)
+            .background(baseColor)
+    )
+}
+
+/**
+ * 7-day circular skeleton strip shown while daily rhythm metrics are initializing.
+ */
+@Composable
+fun OutloopDailyRhythmSkeletonStrip(
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.Top
+    ) {
+        repeat(7) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                OutloopSkeletonBlock(
+                    modifier = Modifier.size(width = 12.dp, height = 9.dp),
+                    shape = CircleShape,
+                    subtle = true
+                )
+                OutloopSkeletonBlock(
+                    modifier = Modifier.size(OutloopMetrics.RhythmCircleSize),
+                    shape = CircleShape
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Ghost app-list skeleton placeholder card used when no supported apps are found or while scanning.
+ */
+@Composable
+fun OutloopAppListSkeletonCard(
+    caption: String,
+    modifier: Modifier = Modifier,
+    actionLabel: String? = null,
+    animate: Boolean = true,
+    rowCount: Int = 2,
+    onClick: (() -> Unit)? = null
+) {
+    val colors = OutloopTheme.colors
+    OutloopTonalCard(
+        cornerRadius = OutloopMetrics.CardCornerRadius,
+        contentPadding = PaddingValues(0.dp),
+        onClick = onClick,
+        modifier = modifier
+    ) {
+        repeat(rowCount.coerceIn(1, 3)) { idx ->
+            if (idx > 0) OutloopHairlineDivider()
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = OutloopMetrics.RowMinHeight)
+                    .padding(
+                        horizontal = OutloopMetrics.ListRowPaddingHorizontal,
+                        vertical = OutloopMetrics.ListRowPaddingVertical
+                    ),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                OutloopSkeletonBlock(
+                    modifier = Modifier.size(OutloopMetrics.AppBadgeSize),
+                    shape = RoundedCornerShape(OutloopMetrics.AppBadgeCornerRadius),
+                    animate = animate
+                )
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    OutloopSkeletonBlock(
+                        modifier = Modifier
+                            .fillMaxWidth(if (idx % 2 == 0) 0.44f else 0.56f)
+                            .height(12.dp),
+                        shape = CircleShape,
+                        animate = animate
+                    )
+                    OutloopSkeletonBlock(
+                        modifier = Modifier
+                            .fillMaxWidth(if (idx % 2 == 0) 0.68f else 0.58f)
+                            .height(9.dp),
+                        shape = CircleShape,
+                        subtle = true,
+                        animate = animate
+                    )
+                }
+                OutloopSkeletonBlock(
+                    modifier = Modifier.size(width = 44.dp, height = 26.dp),
+                    shape = CircleShape,
+                    subtle = true,
+                    animate = animate
+                )
+            }
+        }
+        OutloopHairlineDivider()
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    horizontal = OutloopMetrics.ListRowPaddingHorizontal,
+                    vertical = 11.dp
+                ),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = caption,
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.secondaryInk,
+                modifier = Modifier.weight(1f)
+            )
+            if (!actionLabel.isNullOrBlank()) {
+                Spacer(modifier = Modifier.width(10.dp))
+                Box(
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(colors.surfaceSubtle)
+                        .border(1.dp, colors.hairlineBorder, CircleShape)
+                        .padding(horizontal = 10.dp, vertical = 5.dp)
+                ) {
+                    Text(
+                        text = actionLabel,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = colors.primaryTint
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Muted skeleton preview of the Insights 2x2 KPI card and 7-day capsule bar chart for empty states.
+ */
+@Composable
+fun OutloopInsightsSkeletonPreviewCard(
+    modifier: Modifier = Modifier
+) {
+    val barHeights = listOf(22.dp, 38.dp, 28.dp, 54.dp, 34.dp, 46.dp, 26.dp)
+    OutloopTonalCard(
+        contentPadding = OutloopMetrics.CardPadding,
+        modifier = modifier
+    ) {
+        OutloopSkeletonBlock(
+            modifier = Modifier
+                .fillMaxWidth(0.55f)
+                .height(13.dp),
+            shape = CircleShape
+        )
+        Spacer(modifier = Modifier.height(14.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            repeat(2) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    OutloopSkeletonBlock(
+                        modifier = Modifier
+                            .width(46.dp)
+                            .height(22.dp),
+                        shape = RoundedCornerShape(7.dp)
+                    )
+                    OutloopSkeletonBlock(
+                        modifier = Modifier
+                            .fillMaxWidth(0.7f)
+                            .height(10.dp),
+                        shape = CircleShape,
+                        subtle = true
+                    )
+                }
+            }
+        }
+        Spacer(modifier = Modifier.height(18.dp))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(74.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.Bottom
+        ) {
+            barHeights.forEach { barHeight ->
+                Column(
+                    modifier = Modifier.weight(1f),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    OutloopSkeletonBlock(
+                        modifier = Modifier
+                            .fillMaxWidth(0.78f)
+                            .height(barHeight),
+                        shape = RoundedCornerShape(10.dp)
+                    )
+                    OutloopSkeletonBlock(
+                        modifier = Modifier
+                            .width(12.dp)
+                            .height(8.dp),
+                        shape = CircleShape,
+                        subtle = true
+                    )
+                }
+            }
+        }
     }
 }
 

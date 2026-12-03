@@ -193,6 +193,7 @@ fun OutloopTabHeader(
     title: String,
     modifier: Modifier = Modifier,
     eyebrow: String? = null,
+    titleModifier: Modifier = Modifier,
     trailing: (@Composable () -> Unit)? = null
 ) {
     val colors = OutloopTheme.colors
@@ -209,13 +210,15 @@ fun OutloopTabHeader(
         }
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.displayLarge,
-                color = colors.ink
+                color = colors.ink,
+                maxLines = 2,
+                modifier = titleModifier.weight(1f)
             )
             if (trailing != null) {
                 trailing()

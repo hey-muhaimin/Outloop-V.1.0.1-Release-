@@ -416,7 +416,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     }
                     val hasActiveCountdown = (current.isGloballyPaused && current.globalPauseUntilMs != Long.MAX_VALUE) ||
                         current.rules.any { it.snoozeUntilMs > now }
-                    nextDelayMs = if (hasActiveCountdown) 1_000L else 15_000L
+                    val msToNextMinute = 60_000L - (now % 60_000L)
+                    nextDelayMs = if (hasActiveCountdown) 1_000L else minOf(15_000L, msToNextMinute.coerceAtLeast(1_000L))
                 } catch (ce: CancellationException) {
                     throw ce
                 } catch (_: Throwable) {
@@ -427,15 +428,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun refreshAccessibilityStatus(context: Context) {
+        _nowMs.value = System.currentTimeMillis()
         _accessibilityEnabled.value = AccessibilityStatusHelper.isServiceEnabled(context)
         refreshProtectionHealth(context)
     }
 
     fun refreshProtectionHealth(context: Context) {
+        _nowMs.value = System.currentTimeMillis()
         _batteryOptimizationIgnored.value =
             ProtectionHealthHelper.isIgnoringBatteryOptimizations(context)
         _notificationPermissionGranted.value =
             ProtectionHealthHelper.isNotificationPermissionGranted(context)
+        com.example.service.OutloopHealthWatchdog.checkNow(context, uiState.value.preferences)
     }
 
     fun refreshInstalledApps(context: Context) {

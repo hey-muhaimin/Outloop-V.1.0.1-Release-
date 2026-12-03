@@ -57,6 +57,9 @@ class FeedSurgeonApp : Application() {
                 val prefs = settingsDataStore.preferencesFlow.first()
                 OutloopNotificationScheduler.syncSchedules(this@FeedSurgeonApp, prefs)
             }.onFailure { Log.e(TAG, "Failed to sync notification schedules", it) }
+            runCatching {
+                com.example.service.OutloopHealthWatchdog.start(this@FeedSurgeonApp, appScope, settingsDataStore)
+            }.onFailure { Log.e(TAG, "Failed to start health watchdog", it) }
         }
     }
 

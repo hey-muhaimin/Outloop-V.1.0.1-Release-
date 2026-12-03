@@ -30,7 +30,13 @@ object ProtectionHealthHelper {
         ) == PackageManager.PERMISSION_GRANTED
     }
 
-    fun requestIgnoreBatteryOptimizations(context: Context) {
+    fun createAccessibilitySettingsIntent(): Intent {
+        return Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+    }
+
+    fun createBatteryOptimizationIntent(context: Context): Intent {
         val directIntent = Intent(
             Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
             Uri.parse("package:${context.packageName}")
@@ -42,16 +48,25 @@ object ProtectionHealthHelper {
         }
 
         val pm = context.packageManager
-        val chosen = if (directIntent.resolveActivity(pm) != null) {
+        return if (directIntent.resolveActivity(pm) != null) {
             directIntent
         } else {
             fallbackIntent
         }
+    }
 
+    fun requestIgnoreBatteryOptimizations(context: Context) {
+        val chosen = createBatteryOptimizationIntent(context)
         runCatching {
             context.startActivity(chosen)
         }.onFailure {
-            runCatching { context.startActivity(fallbackIntent) }
+            runCatching {
+                context.startActivity(
+                    Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).apply {
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                )
+            }
         }
     }
 }

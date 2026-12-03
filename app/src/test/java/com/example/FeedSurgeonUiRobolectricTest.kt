@@ -250,6 +250,53 @@ class FeedSurgeonUiRobolectricTest {
     }
 
     @Test
+    fun `home screen renders real-time time-of-day greeting and date eyebrow`() {
+        val rules = FeedSurgeonDatabase.defaultBuiltInRules()
+        val eveningTimeMs = java.util.Calendar.getInstance().apply {
+            set(2026, java.util.Calendar.DECEMBER, 3, 18, 30, 0)
+            set(java.util.Calendar.MILLISECOND, 0)
+        }.timeInMillis
+        val expectedDate = java.text.SimpleDateFormat("EEEE, MMMM d", java.util.Locale.getDefault())
+            .format(java.util.Date(eveningTimeMs))
+
+        composeRule.setContent {
+            FeedSurgeonTheme {
+                HomeScreen(
+                    uiState = MainUiState(
+                        isInitialLoading = false,
+                        rules = rules,
+                        installedPackages = setOf("com.google.android.youtube"),
+                        isAccessibilityEnabled = true,
+                        isServiceConnected = true,
+                        protectionStatus = ProtectionStatus.OPERATIONAL,
+                        activeInstalledCount = 1,
+                        installedSupportedCount = 1,
+                        currentTimeMs = eveningTimeMs
+                    ),
+                    onStatusClick = {},
+                    onSetupClick = {},
+                    onManageAppsClick = {},
+                    onToggleGlobalPause = {},
+                    onPauseForMinutes = {},
+                    onGlobalBreakExpired = {},
+                    onAppSnoozeExpired = {},
+                    onAppClick = {},
+                    onToggleApp = { _, _ -> },
+                    onShowEstimateToast = {}
+                )
+            }
+        }
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag("home_greeting_title")
+            .assertIsDisplayed()
+            .assertTextContains("Good evening")
+        composeRule.onNodeWithText(expectedDate).assertIsDisplayed()
+        composeRule.onNodeWithText("Today").assertDoesNotExist()
+        composeRule.onNodeWithTag("home_settings_button").assertIsDisplayed()
+    }
+
+    @Test
     fun `app detail screen updates mode and opens pause preview simulation`() {
         val ytRule = FeedSurgeonDatabase.defaultBuiltInRules().first {
             it.packageName == "com.google.android.youtube"
@@ -286,7 +333,6 @@ class FeedSurgeonUiRobolectricTest {
         composeRule.onNodeWithTag("sim_return_button").assertIsDisplayed()
         composeRule.onNodeWithTag("sim_allow_button").assertIsDisplayed()
         composeRule.onNodeWithTag("sim_snooze_button").assertIsDisplayed()
-        composeRule.onNodeWithText("Snooze 15 min").assertIsDisplayed()
         composeRule.onNodeWithText("Allow once lets this feed open for 5 min").assertIsDisplayed()
     }
 

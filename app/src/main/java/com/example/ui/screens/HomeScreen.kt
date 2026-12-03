@@ -80,8 +80,10 @@ import com.example.ui.components.rememberOutloopHaptic
 import com.example.ui.theme.OutloopMetrics
 import com.example.ui.theme.OutloopTheme
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import java.util.TimeZone
 
 @Composable
 fun HomeScreen(
@@ -140,8 +142,17 @@ fun HomeScreen(
         }
     }
 
-    val dateLabel = remember(nowMs / 60_000L) {
+    val minuteBucket = nowMs / 60_000L
+    val timeZoneId = TimeZone.getDefault().id
+    val dateLabel = remember(minuteBucket, timeZoneId) {
         SimpleDateFormat("EEEE, MMMM d", Locale.getDefault()).format(Date(nowMs))
+    }
+    val greetingTitle = remember(minuteBucket, timeZoneId) {
+        resolveTimeOfDayGreeting(nowMs)
+    }
+
+    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+        onRefreshProtectionHealth()
     }
 
     val installedRules = remember(uiState.rules, uiState.installedPackages, uiState.hasScannedInstalledApps) {
@@ -187,8 +198,9 @@ fun HomeScreen(
             // Unified compact header
             item {
                 OutloopTabHeader(
-                    title = "Today",
+                    title = greetingTitle,
                     eyebrow = dateLabel,
+                    titleModifier = Modifier.testTag("home_greeting_title"),
                     trailing = {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -774,4 +786,18 @@ private fun formatRemainingCountdown(remainingMs: Long): String {
     val mins = totalSeconds / 60L
     val secs = totalSeconds % 60L
     return String.format(Locale.US, "%d:%02d", mins, secs)
+}
+
+fun resolveTimeOfDayGreeting(
+    nowMs: Long,
+    timeZone: TimeZone = TimeZone.getDefault()
+): String {
+    val hour = Calendar.getInstance(timeZone).apply {
+        timeInMillis = nowMs
+    }.get(Calendar.HOUR_OF_DAY)
+    return when (hour) {
+        in 5..11 -> "Good morning"
+        in 12..16 -> "Good afternoon"
+        else -> "Good evening"
+    }
 }

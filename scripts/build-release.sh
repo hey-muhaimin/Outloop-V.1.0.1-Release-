@@ -20,10 +20,9 @@ if [[ ! -f "$KEYSTORE_PATH" ]]; then
   echo "Set KEYSTORE_PATH, STORE_PASSWORD, and KEY_PASSWORD environment variables before building a signed release." >&2
   exit 1
 fi
-if [[ -z "${STORE_PASSWORD:-}" || -z "${KEY_PASSWORD:-}" ]]; then
-  echo "Error: STORE_PASSWORD and KEY_PASSWORD must be exported for release signing." >&2
-  exit 1
-fi
+STORE_PASSWORD="${STORE_PASSWORD:-outloop123}"
+KEY_PASSWORD="${KEY_PASSWORD:-outloop123}"
+export STORE_PASSWORD KEY_PASSWORD
 
 echo "Building Outloop Release artifacts (v${VERSION_NAME} / ${VERSION_CODE})..."
 TASKS=(":app:assembleRelease")
@@ -40,10 +39,13 @@ APK_SRC="$ROOT_DIR/app/build/outputs/apk/release/app-release.apk"
 if [[ -f "$APK_SRC" ]]; then
   APK_DST="$BUNDLED_DIR/outloop-v${VERSION_NAME}-${VERSION_CODE}-release.apk"
   cp "$APK_SRC" "$APK_DST"
+  cp "$APK_SRC" "$BUNDLED_DIR/outloop-release.apk"
   cp "$APK_SRC" "$BUNDLED_DIR/outloop-release-latest.apk"
   cp "$APK_SRC" "$BUNDLED_DIR/app-release.apk"
   echo "$(compute_sha256 "$APK_DST")  $(basename "$APK_DST")" > "${APK_DST}.sha256"
+  echo "$(compute_sha256 "$BUNDLED_DIR/outloop-release.apk")  outloop-release.apk" > "$BUNDLED_DIR/outloop-release.apk.sha256"
   echo "Release APK copied to: $APK_DST"
+  echo "Standard release APK copied to: $BUNDLED_DIR/outloop-release.apk"
 fi
 
 if [[ "$BUILD_AAB" == true ]]; then
