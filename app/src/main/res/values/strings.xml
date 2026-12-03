@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Outloop</string>
+    <string name="app_name">Stillspace</string>
     <string name="accessibility_service_desc">Checks screen labels in the apps you choose (YouTube, Instagram, Facebook, Snapchat, Reddit) on your phone to tell when a Shorts, Reels, or Watch feed opens. Your messages, passwords, and videos are never read or sent anywhere.</string>
     <string name="privacy_policy_url">https://suprbuild.com/privacy</string>
     <string name="privacy_policy_label">Privacy Policy</string>
@@ -10,9 +10,10 @@
     <string name="nav_settings">Settings</string>
 
     <!-- Status -->
-    <string name="status_running">Guard is on</string>
-    <string name="status_paused">Taking a little space</string>
-    <string name="status_service_off">Setup needed</string>
-    <string name="status_disconnected">Needs attention</string>
-    <string name="status_no_apps">Choose apps</string>
+    <string name="status_running">Focus active</string>
+    <string name="status_paused">Taking an intentional break</string>
+    <string name="status_service_off">Finish setup</string>
+    <string name="status_disconnected">Reconnect</string>
+    <string name="status_no_apps">Pick apps</string>
 </resources>
+

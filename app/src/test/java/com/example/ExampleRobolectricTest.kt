@@ -69,7 +69,7 @@ class ExampleRobolectricTest {
     @Test
     fun `read app name and privacy url from context`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        assertEquals("Outloop", context.getString(R.string.app_name))
+        assertEquals("Stillspace", context.getString(R.string.app_name))
         assertEquals("https://suprbuild.com/privacy", context.getString(R.string.privacy_policy_url))
     }
 
@@ -194,11 +194,11 @@ class ExampleRobolectricTest {
         val notification = ForegroundProtectionNotifier.buildNotification(context, 3)
         assertTrue((notification.flags and Notification.FLAG_ONGOING_EVENT) != 0)
         assertEquals(
-            "Outloop active",
+            "Stillspace active",
             notification.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()
         )
         assertEquals(
-            "Guarding 3 selected apps on your device",
+            "Protecting 3 selected apps on your device",
             notification.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()
         )
     }

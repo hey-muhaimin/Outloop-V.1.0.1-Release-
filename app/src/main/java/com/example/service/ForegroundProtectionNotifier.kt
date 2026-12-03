@@ -68,18 +68,18 @@ object ForegroundProtectionNotifier {
 
         val (title, contentText) = when {
             state.isPaused -> {
-                "Outloop paused" to "Taking a little space \u00B7 tap Resume when ready"
+                "Stillspace paused" to "Taking an intentional break \u00B7 tap Resume when ready"
             }
             state.isQuietHours -> {
                 val endSuffix = if (state.quietEndLabel.isNotBlank()) " until ${state.quietEndLabel}" else ""
-                "Quiet hours active" to "Outloop is stepped back$endSuffix"
+                "Quiet hours active" to "Stillspace is stepped back$endSuffix"
             }
             state.activeInstalledCount > 0 -> {
                 val noun = if (state.activeInstalledCount == 1) "app" else "apps"
-                "Outloop active" to "Guarding ${state.activeInstalledCount} selected $noun on your device"
+                "Stillspace active" to "Protecting ${state.activeInstalledCount} selected $noun on your device"
             }
             else -> {
-                "Outloop ready" to "Tap to choose apps to guard"
+                "Stillspace ready" to "Tap to pick apps to protect"
             }
         }
 
