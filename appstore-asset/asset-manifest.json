@@ -1,0 +1,67 @@
+{
+  "appName": "Outloop",
+  "packageId": "com.suprbuild.outloop.beta",
+  "version": "1.0.1",
+  "storeTitle": "Outloop: Pause Short Feeds",
+  "shortDescription": "Gently pause Shorts, Reels, and Watch feeds on-device without deleting apps.",
+  "privacyPolicyUrl": "https://suprbuild.com/privacy",
+  "assets": {
+    "icons": [
+      { "file": "icons/play-store-icon-512x512.png", "type": "google_play_icon", "width": 512, "height": 512, "format": "PNG" },
+      { "file": "icons/play-store-icon-dark-512x512.png", "type": "google_play_icon_dark", "width": 512, "height": 512, "format": "PNG" },
+      { "file": "icons/app-store-icon-1024x1024.png", "type": "app_store_icon", "width": 1024, "height": 1024, "format": "PNG" },
+      { "file": "icons/app-store-icon-dark-1024x1024.png", "type": "app_store_icon_dark", "width": 1024, "height": 1024, "format": "PNG" },
+      { "file": "icons/adaptive-icon-foreground-432x432.png", "type": "adaptive_foreground", "width": 432, "height": 432, "format": "PNG" },
+      { "file": "icons/adaptive-icon-background-432x432.png", "type": "adaptive_background", "width": 432, "height": 432, "format": "PNG" },
+      { "file": "icons/icon-variants-showcase-1200x800.png", "type": "press_icon_sheet", "width": 1200, "height": 800, "format": "PNG" }
+    ],
+    "banners": [
+      { "file": "banners/google-play-feature-graphic-1024x500.png", "type": "google_play_feature_graphic", "width": 1024, "height": 500, "format": "PNG" },
+      { "file": "banners/google-play-promo-graphic-180x120.png", "type": "google_play_promo_graphic", "width": 180, "height": 120, "format": "PNG" },
+      { "file": "banners/android-tv-banner-1280x720.png", "type": "tv_or_promo_banner", "width": 1280, "height": 720, "format": "PNG" },
+      { "file": "banners/hero-wide-banner-1920x1080.png", "type": "hero_16_9_banner", "width": 1920, "height": 1080, "format": "PNG" },
+      { "file": "banners/social-preview-og-1200x630.png", "type": "opengraph_social_card", "width": 1200, "height": 630, "format": "PNG" }
+    ],
+    "screenshotsPhone": [
+      { "file": "screenshots-phone/phone-01-welcome-1080x1920.png", "width": 1080, "height": 1920 },
+      { "file": "screenshots-phone/phone-02-today-guard-1080x1920.png", "width": 1080, "height": 1920 },
+      { "file": "screenshots-phone/phone-03-gentle-pause-1080x1920.png", "width": 1080, "height": 1920 },
+      { "file": "screenshots-phone/phone-04-insights-1080x1920.png", "width": 1080, "height": 1920 },
+      { "file": "screenshots-phone/phone-05-dark-mode-1080x1920.png", "width": 1080, "height": 1920 },
+      { "file": "screenshots-phone/phone-06-privacy-1080x1920.png", "width": 1080, "height": 1920 }
+    ],
+    "screenshotsPhoneTall": [
+      { "file": "screenshots-phone-tall/phone-01-welcome-1290x2796.png", "width": 1290, "height": 2796 },
+      { "file": "screenshots-phone-tall/phone-02-today-guard-1290x2796.png", "width": 1290, "height": 2796 },
+      { "file": "screenshots-phone-tall/phone-03-gentle-pause-1290x2796.png", "width": 1290, "height": 2796 },
+      { "file": "screenshots-phone-tall/phone-04-insights-1290x2796.png", "width": 1290, "height": 2796 },
+      { "file": "screenshots-phone-tall/phone-05-dark-mode-1290x2796.png", "width": 1290, "height": 2796 },
+      { "file": "screenshots-phone-tall/phone-06-privacy-1290x2796.png", "width": 1290, "height": 2796 }
+    ],
+    "screenshotsTablet7In": [
+      { "file": "screenshots-tablet-7in/tablet7-01-overview-1920x1200.png", "width": 1920, "height": 1200 },
+      { "file": "screenshots-tablet-7in/tablet7-02-pause-privacy-1920x1200.png", "width": 1920, "height": 1200 },
+      { "file": "screenshots-tablet-7in/tablet7-03-home-1200x1920.png", "width": 1200, "height": 1920 },
+      { "file": "screenshots-tablet-7in/tablet7-04-insights-1200x1920.png", "width": 1200, "height": 1920 }
+    ],
+    "screenshotsTablet10In": [
+      { "file": "screenshots-tablet-10in/tablet10-01-overview-2560x1600.png", "width": 2560, "height": 1600 },
+      { "file": "screenshots-tablet-10in/tablet10-02-dark-edition-2560x1600.png", "width": 2560, "height": 1600 },
+      { "file": "screenshots-tablet-10in/tablet10-03-home-1600x2560.png", "width": 1600, "height": 2560 },
+      { "file": "screenshots-tablet-10in/tablet10-04-insights-1600x2560.png", "width": 1600, "height": 2560 }
+    ],
+    "screenshotsRaw": [
+      { "file": "screenshots-raw/01-welcome.png", "width": 780, "height": 1688 },
+      { "file": "screenshots-raw/02-privacy-disclosure.png", "width": 780, "height": 1688 },
+      { "file": "screenshots-raw/03-choose-apps.png", "width": 780, "height": 1688 },
+      { "file": "screenshots-raw/04-how-it-steps-in.png", "width": 780, "height": 1688 },
+      { "file": "screenshots-raw/05-ready.png", "width": 780, "height": 1688 },
+      { "file": "screenshots-raw/06-home-light.png", "width": 780, "height": 1688 },
+      { "file": "screenshots-raw/07-home-dark.png", "width": 780, "height": 1688 },
+      { "file": "screenshots-raw/08-insights-light.png", "width": 780, "height": 1688 },
+      { "file": "screenshots-raw/09-insights-dark.png", "width": 780, "height": 1688 },
+      { "file": "screenshots-raw/10-settings-light.png", "width": 780, "height": 1688 },
+      { "file": "screenshots-raw/11-settings-dark.png", "width": 780, "height": 1688 }
+    ]
+  }
+}
